@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مفاجأة لحمودي ❤️</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #070204;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* شاشة الانتظار والعداد */
+  #cover-screen {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #cover-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 0 35px rgba(255, 20, 50, 0.25);
+  }
+  #countdown {
+    position: absolute;
+    bottom: 18.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 6.2vw, 30px);
+    font-weight: 700;
+    color: #ff1e38;
+    text-shadow: 0 0 10px #ff1e38, 0 0 22px #ff0022;
+    letter-spacing: 2px;
+    direction: ltr;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* شاشة المفاجأة الداخلية */
+  #surprise-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    padding: 25px 20px 45px;
+    text-align: center;
+    animation: fadeIn 1.8s ease forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .photo-frame {
+    width: 85%;
+    max-width: 340px;
+    border-radius: 20px;
+    padding: 5px;
+    background: linear-gradient(145deg, rgba(255,40,70,0.6), rgba(80,10,20,0.2));
+    box-shadow: 0 0 30px rgba(255, 30, 60, 0.35);
+    margin-bottom: 26px;
+  }
+  .photo-frame img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    display: block;
+  }
+
+  .message-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 60, 90, 0.22);
+    border-radius: 18px;
+    padding: 22px 18px;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    line-height: 1.95;
+  }
+  .msg-line {
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: #ffeef1;
+    min-height: 28px;
+  }
+  .msg-love {
+    font-size: 21px;
+    font-weight: 700;
+    color: #ff4d6d;
+    text-shadow: 0 0 12px rgba(255, 77, 109, 0.45);
+    margin-top: 8px;
+    margin-bottom: 18px;
+  }
+  .msg-sign {
+    font-size: 15px;
+    color: #ffb3c1;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 14px;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  #sound-hint {
+    display: none;
+    margin-top: 16px;
+    background: rgba(255, 30, 56, 0.2);
+    border: 1px solid #ff1e38;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <!-- شاشة العداد الافتتاحية -->
+  <div id="cover-screen">
+    <img id="cover-img" src="cover.jpg" alt="مفاجأة 2027">
+    <div id="countdown">00:00:00</div>
+  </div>
+
+  <!-- شاشة المفاجأة -->
+  <div id="surprise-screen">
+    <div class="photo-frame">
+      <img src="photo.jpg" alt="حمودي ونوري">
+    </div>
+    <div class="message-box">
+      <div id="line1" class="msg-line"></div>
+      <div id="line2" class="msg-line"></div>
+      <div id="line3" class="msg-love"></div>
+      <div id="line4" class="msg-sign"></div>
+    </div>
+    <button id="sound-hint" onclick="playAudio()">اضغط هنا لتشغيل الأغنية 🎵❤️</button>
+  </div>
+
+  <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
+
+<script>
+  // أول ثانية في 2027 بتوقيت مصر (UTC+2)
+  const targetDate = new Date("2027-01-01T00:00:00+02:00").getTime();
+  const isTestMode = new URLSearchParams(window.location.search).get("test") === "1";
+
+  const countdownEl = document.getElementById("countdown");
+  const coverScreen = document.getElementById("cover-screen");
+  const surpriseScreen = document.getElementById("surprise-screen");
+  const audio = document.getElementById("bg-music");
+  const soundHint = document.getElementById("sound-hint");
+
+  let unlocked = false;
+  let audioPrimed = false;
+
+  // تجهيز الصوت بصمت عند أي لمسة للشاشة أثناء الانتظار
+  function primeAudio() {
+    if (!audioPrimed && !unlocked) {
+      audio.muted = true;
+      audio.play().then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+        audioPrimed = true;
+      }).catch(() => {});
+    }
+  }
+  document.addEventListener("touchstart", primeAudio, { once: true });
+  document.addEventListener("click", primeAudio, { once: true });
+
+  function playAudio() {
+    audio.muted = false;
+    audio.play().then(() => {
+      soundHint.style.display = "none";
+    }).catch(() => {
+      soundHint.style.display = "inline-block";
+    });
+  }
+
+  function typeText(element, text, speed, callback) {
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        element.textContent += text.charAt(i);
+        i++;
+        setTimeout(type, speed);
+      } else if (callback) {
+        setTimeout(callback, 600);
+      }
+    }
+    type();
+  }
+
+  function startSurprise() {
+    if (unlocked) return;
+    unlocked = true;
+
+    coverScreen.style.display = "none";
+    surpriseScreen.style.display = "flex";
+    playAudio();
+
+    const t1 = "خليك معايا.. نفسي كل السنين الجاية تكون بيك ومعاك ❤️";
+    const t2 = "ربنا يديمك ليا وفي حياتي وما يحرمنيش من وجودك وتفضل دايمًا بخير ومبسوط وتحقق كل اللي نفسك فيه 🥺❤️";
+    const t3 = "بحبك يا أبو سلسبيل 🥺❤️";
+    const t4 = "من نوري لحمودها وحبيبها وجوزها وأكتر شخص بتحبه";
+
+    typeText(document.getElementById("line1"), t1, 55, () => {
+      typeText(document.getElementById("line2"), t2, 50, () => {
+        typeText(document.getElementById("line3"), t3, 65, () => {
+          typeText(document.getElementById("line4"), t4, 50);
+        });
+      });
+    });
+  }
+
+  function updateTimer() {
+    if (isTestMode) {
+      startSurprise();
+      return;
+    }
+    const now = Date.now();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      countdownEl.textContent = "00:00:00";
+      startSurprise();
+      return;
+    }
+
+    const totalHours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    const h = String(totalHours).padStart(2, "0");
+    const m = String(minutes).padStart(2, "0");
+    const s = String(seconds).padStart(2, "0");
+
+    countdownEl.textContent = `${h}:${m}:${s}`;
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 1000);
+</script>
+</body>
+</html>
