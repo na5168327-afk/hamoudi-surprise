@@ -7,252 +7,58 @@
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background-color: #070204;
-    color: #fff;
-    font-family: 'Cairo', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow-x: hidden;
-  }
-
-  /* شاشة الانتظار والعداد */
-  #cover-screen {
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  #cover-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 12px;
-    box-shadow: 0 0 35px rgba(255, 20, 50, 0.25);
-  }
-  #countdown {
-    position: absolute;
-    bottom: 18.2%;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: 'Orbitron', monospace;
-    font-size: clamp(20px, 6.2vw, 30px);
-    font-weight: 700;
-    color: #ff1e38;
-    text-shadow: 0 0 10px #ff1e38, 0 0 22px #ff0022;
-    letter-spacing: 2px;
-    direction: ltr;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  /* شاشة المفاجأة الداخلية */
-  #surprise-screen {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 500px;
-    padding: 25px 20px 45px;
-    text-align: center;
-    animation: fadeIn 1.8s ease forwards;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .photo-frame {
-    width: 85%;
-    max-width: 340px;
-    border-radius: 20px;
-    padding: 5px;
-    background: linear-gradient(145deg, rgba(255,40,70,0.6), rgba(80,10,20,0.2));
-    box-shadow: 0 0 30px rgba(255, 30, 60, 0.35);
-    margin-bottom: 26px;
-  }
-  .photo-frame img {
-    width: 100%;
-    height: auto;
-    border-radius: 16px;
-    display: block;
-  }
-
-  .message-box {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 60, 90, 0.22);
-    border-radius: 18px;
-    padding: 22px 18px;
-    width: 100%;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
-    line-height: 1.95;
-  }
-  .msg-line {
-    font-size: 18px;
-    margin-bottom: 16px;
-    color: #ffeef1;
-    min-height: 28px;
-  }
-  .msg-love {
-    font-size: 21px;
-    font-weight: 700;
-    color: #ff4d6d;
-    text-shadow: 0 0 12px rgba(255, 77, 109, 0.45);
-    margin-top: 8px;
-    margin-bottom: 18px;
-  }
-  .msg-sign {
-    font-size: 15px;
-    color: #ffb3c1;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 14px;
-    margin-top: 10px;
-    font-weight: 600;
-  }
-
-  #sound-hint {
-    display: none;
-    margin-top: 16px;
-    background: rgba(255, 30, 56, 0.2);
-    border: 1px solid #ff1e38;
-    color: #fff;
-    padding: 8px 18px;
-    border-radius: 25px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-  }
+  body { background-color: #070204; color: #fff; font-family: 'Cairo', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow-x: hidden; }
+  #cover-screen { width: 100%; max-width: 460px; min-height: 100vh; padding: 24px 18px 36px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .cover-card { width: 100%; border-radius: 18px; overflow: hidden; box-shadow: 0 0 35px rgba(255, 25, 55, 0.3); border: 1px solid rgba(255, 45, 75, 0.25); margin-bottom: 22px; }
+  .cover-card img { width: 100%; height: auto; display: block; }
+  .intro-text { font-size: 19px; font-weight: 700; color: #ffeef1; line-height: 1.7; margin-bottom: 8px; text-shadow: 0 0 12px rgba(255, 50, 80, 0.35); }
+  .wait-text { font-size: 16px; font-weight: 600; color: #ff758f; margin-bottom: 18px; }
+  #countdown { font-family: 'Orbitron', monospace; font-size: clamp(26px, 7.5vw, 36px); font-weight: 700; color: #ff1e38; background: rgba(255, 20, 50, 0.08); border: 1px solid rgba(255, 30, 56, 0.35); padding: 12px 26px; border-radius: 16px; text-shadow: 0 0 12px #ff1e38, 0 0 24px #ff0022; box-shadow: 0 0 25px rgba(255, 20, 50, 0.2); letter-spacing: 3px; direction: ltr; user-select: none; }
+  #surprise-screen { display: none; position: relative; width: 100%; max-width: 500px; min-height: 100vh; flex-direction: column; align-items: center; padding: 28px 16px 70px; animation: fadeIn 1.5s ease forwards; }
+  #surprise-bg { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px; height: 100vh; background-image: url('cover.jpg'); background-size: cover; background-position: center; z-index: 0; }
+  #surprise-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10, 2, 5, 0.52), rgba(12, 2, 6, 0.78)); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .letter-box { position: relative; z-index: 2; width: 100%; background: rgba(15, 4, 8, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 1px solid rgba(255, 77, 109, 0.3); border-radius: 20px; padding: 24px 18px; box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65); text-align: right; }
+  #typed-letter { font-size: 17.5px; font-weight: 600; line-height: 2; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95); white-space: pre-line; }
+  #final-love { display: none; text-align: center; font-size: 22px; font-weight: 800; color: #ff4d6d; text-shadow: 0 0 15px rgba(255, 77, 109, 0.85), 0 2px 6px #000; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); animation: fadeIn 1.2s ease forwards; }
+  #sound-btn { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10; display: none; background: #ff1e38; border: none; color: #fff; padding: 10px 22px; border-radius: 30px; font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700; box-shadow: 0 0 20px rgba(255, 30, 56, 0.7); cursor: pointer; white-space: nowrap; }
 </style>
 </head>
 <body>
-
-  <!-- شاشة العداد الافتتاحية -->
-  <div id="cover-screen">
-    <img id="cover-img" src="cover.jpg" alt="مفاجأة 2027">
+  <div id="cover-screen" onclick="primeAudio()">
+    <div class="cover-card"><img src="photo.jpg" alt="مفاجأة 2027"></div>
+    <div class="intro-text">كل لحظة جاية نفسي تكون معاك وكل سنة وإنت أقرب لقلبي ❤️</div>
+    <div class="wait-text">استني مفاجأتك</div>
     <div id="countdown">00:00:00</div>
   </div>
-
-  <!-- شاشة المفاجأة -->
-  <div id="surprise-screen">
-    <div class="photo-frame">
-      <img src="photo.jpg" alt="حمودي ونوري">
+  <div id="surprise-screen" onclick="playAudio()">
+    <div id="surprise-bg"></div>
+    <div class="letter-box">
+      <div id="typed-letter"></div>
+      <div id="final-love">بحبك ي ابو سلسبيل 🥺♥</div>
     </div>
-    <div class="message-box">
-      <div id="line1" class="msg-line"></div>
-      <div id="line2" class="msg-line"></div>
-      <div id="line3" class="msg-love"></div>
-      <div id="line4" class="msg-sign"></div>
-    </div>
-    <button id="sound-hint" onclick="playAudio()">اضغط هنا لتشغيل الأغنية 🎵❤️</button>
+    <button id="sound-btn" onclick="playAudio()">اضغط لتشغيل أغنية تملي معاك 🎵❤️</button>
   </div>
-
   <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
-
 <script>
-  // أول ثانية في 2027 بتوقيت مصر (UTC+2)
   const targetDate = new Date("2027-01-01T00:00:00+02:00").getTime();
   const isTestMode = new URLSearchParams(window.location.search).get("test") === "1";
-
   const countdownEl = document.getElementById("countdown");
   const coverScreen = document.getElementById("cover-screen");
   const surpriseScreen = document.getElementById("surprise-screen");
+  const typedLetterEl = document.getElementById("typed-letter");
+  const finalLoveEl = document.getElementById("final-love");
   const audio = document.getElementById("bg-music");
-  const soundHint = document.getElementById("sound-hint");
-
-  let unlocked = false;
-  let audioPrimed = false;
-
-  // تجهيز الصوت بصمت عند أي لمسة للشاشة أثناء الانتظار
-  function primeAudio() {
-    if (!audioPrimed && !unlocked) {
-      audio.muted = true;
-      audio.play().then(() => {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.muted = false;
-        audioPrimed = true;
-      }).catch(() => {});
-    }
-  }
+  const soundBtn = document.getElementById("sound-btn");
+  const fullMessage = `كل سنة وإنت طيب يا حمودي ويا رب تكون سنة جديدة مليانة خير وفرحة ونجاح ليك وتحقق فيها كل حاجة نفسك فيها وتفضل دايمًا مبسوط ومرتاح البال ❤️\n\nأنا مش عارفة أبدأ كلامي منين ولا أوصفلك قد إيه وجودك في حياتي بقى فارق معايا بس كل اللي أعرفه إني بجد حبيتك واتعلقت بوجودك وبقيت جزء كبير من يومي وتفكيري بقيت أفرح من قلبي لما تكلمني وأستنى كلامك وأفتكر تفاصيل صغيرة بينا يمكن إنت متعرفش إنها بتفرق معايا قد إيه أنا حبيت فيك حاجات كتير حبيت ضحكتك وهزارك وصوتك وطريقتك معايا وحتى التفاصيل اللي ممكن تكون عادية بالنسبالك لكنها عندي مش عادية خالص يا حمودي.\n\nأنا مش عاوزاك تبعد عني ولا عاوزة الأيام والظروف تخلي المسافة بينا تكبر أنا عارفة إن مفيش علاقة من غير زعل أو اختلاف وإن ساعات بنفهم بعض غلط وبنقول كلام واحنا متضايقين لكن نفسي مهما حصل نعرف نرجع نتكلم ونفهم بعض بدل ما كل واحد يبعد عن التاني أنا مش بطلب منك تكون مثالي ولا إنك متغلطش أنا بس نفسي نحافظ على بعض ونراعي مشاعر بعض ونفتكر دايمًا إن اللي بينا يستاهل إننا نحاول عشانه.\n\nأنا ساعات بخاف أخسرك وبخاف أصحى ألاقي وجودك اللي اتعودت عليه مبقاش موجود وبخاف إنك في يوم تتغير عليا أو تزهق من كلامي واهتمامي بس الحقيقة إن خوفي ده جاي من إنك بقيت غالي عندي وإن قلبي اختارك بجد أنا مش عاوزة أكون سبب ضغط عليك ولا أزود همومك بالعكس نفسي أكون من الحاجات الحلوة في يومك والإنسانة اللي تقدر تحكيلها لما تكون تعبان واللي تفرح لفرحتك وتساندك وقت ما تحتاج حد جنبك.\n\nوفيه حاجة كمان نفسي تفهمها يا حمودي متبعدش عني تاني بالأيام لو فاكر إنك كدا بتحميني منك أو إن غيابك هيخليني أرتاح من زعلي فتبقى غلطان يا حبيبي لأنك كدا مش بتحميني إنت كدا فعلًا بتتعبني بغيابك وبتخليني أفكر كتير وأقلق وأفضل مستنية كلمة منك تطمني أنا مش محتاجة منك تختفي لما تكون مضغوط أو متضايق أنا محتاجة بس تقولي إنك محتاج وقت وإنك هترجع نتكلم أنا هقدر ظروفك وهحترم تعبك بس متسبنيش في حيرة ومتخلينيش أحس إني بعيدة عنك وإنت أقرب حد لقلبي.\n\nأنا مش عاوزة منك كلام كتير كل اللي محتاجاه إنك تطمني وتفضل واضح معايا لأن وجودك حتى بكلمة صغيرة بيفرق معايا أكتر ما تتخيل وأنا عاوزانا نواجه الأيام الصعبة سوا مش كل واحد يختفي بعيد عن التاني نفسي لما تكون مضغوط تفتكر إن فيه حد بيتمنالك الخير وبيفرح بنجاحك وبيفتخر بيك حتى في الأيام اللي إنت مش شايف فيها نفسك قادر تعمل حاجة.\n\nأنا عاوزة نعيش أيام حلوة كتير ونصنع ذكريات نفضل نفتكرها ونضحك عليها بعدين ونتعلم من كل خلاف بدل ما نخليه سبب في البعد يا رب السنة الجديدة متاخدش مننا حاجة حلوة ويا رب تقربنا من بعض وتخلينا أفهم لبعض وأحن على بعض وأقدر أوعدك إني هفضل أحاول أحافظ على اللي بينا وأتمنى منك تحاول إنت كمان ومتخليناش نخسر حاجة حلوة بسبب لحظة زعل أو سوء تفاهم.\n\nأنا بجد حبيتك يا حمودي ومش بقولها لمجرد كلام يتقال في مناسبة أنا بقولها عشان دي حقيقة جوايا وعشان عاوزاك تعرف مكانتك عندي قد إيه ومع بداية سنة جديدة كل أمنيتي إنك تفضل بخير وإننا نفضل نختار التفاهم والصدق والاهتمام وإن الأيام الجاية تكون أحن علينا من اللي فاتت.\n\nويا رب بعد كام سنة أكون معاك في بيت واحد ونحتفل باليوم ده سوا وأكون جنبك وفي حضنك ونفتكر أول سنة بدأناها وإحنا بنتمنى إننا نكمل الطريق مع بعض وأتمنى وقتها أكون لسه نفس البنت اللي بتفرح بكلامك وبتستنى صوتك وبتحب تفاصيلك الصغيرة.\n\nالأغنية دي اخترتها مخصوص عشان بحسها بتوصفني وبتوصف إحساسي ناحيتك وكل مرة بسمعها بحس إن فيها كلام كتير نفسي أقولهولك ومش بعرف أوصله كل سنة وإنت حبيبي وكل سنة وإنت من أجمل الحاجات اللي حصلتلي ويارب ميبقاش ده مجرد حلم في رسالة لكن يبقى واقع نعيشه سوا..\n\nحبيبتك نوري ❤️`;
+  let unlocked = false, audioPrimed = false;
+  function primeAudio() { if (!audioPrimed && !unlocked) { audio.muted = true; audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; audioPrimed = true; }).catch(() => {}); } }
   document.addEventListener("touchstart", primeAudio, { once: true });
-  document.addEventListener("click", primeAudio, { once: true });
-
-  function playAudio() {
-    audio.muted = false;
-    audio.play().then(() => {
-      soundHint.style.display = "none";
-    }).catch(() => {
-      soundHint.style.display = "inline-block";
-    });
-  }
-
-  function typeText(element, text, speed, callback) {
-    let i = 0;
-    function type() {
-      if (i < text.length) {
-        element.textContent += text.charAt(i);
-        i++;
-        setTimeout(type, speed);
-      } else if (callback) {
-        setTimeout(callback, 600);
-      }
-    }
-    type();
-  }
-
-  function startSurprise() {
-    if (unlocked) return;
-    unlocked = true;
-
-    coverScreen.style.display = "none";
-    surpriseScreen.style.display = "flex";
-    playAudio();
-
-    const t1 = "خليك معايا.. نفسي كل السنين الجاية تكون بيك ومعاك ❤️";
-    const t2 = "ربنا يديمك ليا وفي حياتي وما يحرمنيش من وجودك وتفضل دايمًا بخير ومبسوط وتحقق كل اللي نفسك فيه 🥺❤️";
-    const t3 = "بحبك يا أبو سلسبيل 🥺❤️";
-    const t4 = "من نوري لحمودها وحبيبها وجوزها وأكتر شخص بتحبه";
-
-    typeText(document.getElementById("line1"), t1, 55, () => {
-      typeText(document.getElementById("line2"), t2, 50, () => {
-        typeText(document.getElementById("line3"), t3, 65, () => {
-          typeText(document.getElementById("line4"), t4, 50);
-        });
-      });
-    });
-  }
-
-  function updateTimer() {
-    if (isTestMode) {
-      startSurprise();
-      return;
-    }
-    const now = Date.now();
-    const diff = targetDate - now;
-
-    if (diff <= 0) {
-      countdownEl.textContent = "00:00:00";
-      startSurprise();
-      return;
-    }
-
-    const totalHours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-    const h = String(totalHours).padStart(2, "0");
-    const m = String(minutes).padStart(2, "0");
-    const s = String(seconds).padStart(2, "0");
-
-    countdownEl.textContent = `${h}:${m}:${s}`;
-  }
-
-  updateTimer();
-  setInterval(updateTimer, 1000);
+  function playAudio() { audio.muted = false; audio.play().then(() => { soundBtn.style.display = "none"; }).catch(() => { soundBtn.style.display = "inline-block"; }); }
+  function startTyping() { let i = 0; function type() { if (i < fullMessage.length) { typedLetterEl.textContent += fullMessage.charAt(i); i++; if (i % 45 === 0) window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); setTimeout(type, 24); } else { finalLoveEl.style.display = "block"; window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); } } type(); }
+  function startSurprise() { if (unlocked) return; unlocked = true; coverScreen.style.display = "none"; surpriseScreen.style.display = "flex"; playAudio(); startTyping(); }
+  function updateTimer() { if (isTestMode) { startSurprise(); return; } const now = Date.now(), diff = targetDate - now; if (diff <= 0) { countdownEl.textContent = "00:00:00"; startSurprise(); return; } const totalHours = Math.floor(diff / (1000 * 60 * 60)), minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)), seconds = Math.floor((diff % (1000 * 60)) / 1000); countdownEl.textContent = `${String(totalHours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`; }
+  updateTimer(); setInterval(updateTimer, 1000);
 </script>
 </body>
 </html>
